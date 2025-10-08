@@ -1,4 +1,5 @@
 package com.spring.boot.service;
+
 import com.spring.boot.dto.TeacherDto;
 import java.util.List;
 
@@ -10,12 +11,9 @@ public interface TeacherService {
 
     TeacherDto saveTeacher(TeacherDto teacherDto);
 
-    TeacherDto updateTeacher( TeacherDto teacherDto);
+    TeacherDto updateTeacher(TeacherDto teacherDto);
 
     void deleteTeacher(long id);
 
     TeacherDto getTeacherByUsername(String username);
-
-
-
 }

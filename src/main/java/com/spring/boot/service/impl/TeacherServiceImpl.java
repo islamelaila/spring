@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 @Service
 public class TeacherServiceImpl implements TeacherService {
 
-    private TeacherRepo teacherRepo;
+    private final TeacherRepo teacherRepo;
 
     @Autowired
     public TeacherServiceImpl(TeacherRepo teacherRepo) {
@@ -24,67 +24,68 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     public List<TeacherDto> getAllTeachers() {
-       List <Teacher> teachers = teacherRepo.findAll();
-        return teachers.stream().map(teacher -> new TeacherDto(teacher.getId(), teacher.getUsername(), teacher.getPassword())).collect(Collectors.toList());
+        List<Teacher> teachers = teacherRepo.findAll();
+        return teachers.stream()
+                .map(teacher -> new TeacherDto(
+                        teacher.getId(),
+                        teacher.getUsername(),
+                        teacher.getPassword()))
+                .collect(Collectors.toList());
     }
 
     @Override
     public TeacherDto getTeacherById(Long id) {
-        Optional<Teacher> teacher = teacherRepo.findById(id);
-        if (teacher.isEmpty()){
-            throw new RuntimeException("Teacher not exist with id : " + id );
-        }
-
-        return new TeacherDto(teacher.get().getId(), teacher.get().getUsername(), teacher.get().getPassword());
-
+        Teacher teacher = teacherRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Teacher not exist with id: " + id));
+        return new TeacherDto(teacher.getId(), teacher.getUsername(), teacher.getPassword());
     }
-
 
     @Override
     public TeacherDto saveTeacher(TeacherDto teacherDto) {
+        if (Objects.nonNull(teacherDto.getId())) {
+            throw new RuntimeException("Can't save teacher with id, it should be null");
+        }
+        if (Objects.isNull(teacherDto.getUsername()) || Objects.isNull(teacherDto.getPassword())) {
+            throw new RuntimeException("Username and password should not be null");
+        }
 
-        if (Objects.nonNull(teacherDto.getId())){
-            throw new RuntimeException("can't save teacher with id, it should be null");
+        Optional<Teacher> teacherByUsername = teacherRepo.findByUsername(teacherDto.getUsername());
+        if (teacherByUsername.isPresent()) {
+            throw new RuntimeException("Teacher with username " + teacherDto.getUsername() + " already exists");
         }
-        if (Objects.isNull(teacherDto.getUsername()) || Objects.isNull(teacherDto.getPassword())){
-            throw new RuntimeException("username and password should not be null");
-        }
-        Optional <Teacher> teacherByUsername = teacherRepo.findByUsername(teacherDto.getUsername());
-        if (teacherByUsername.isPresent()){
-            throw new RuntimeException("Teacher with username " + teacherDto.getUsername() + " already exist");
-        }
+
         Teacher teacher = teacherRepo.save(new Teacher(teacherDto.getUsername(), teacherDto.getPassword()));
         teacherDto.setId(teacher.getId());
-        return teacherDto ;
+        return teacherDto;
     }
 
     @Override
     public TeacherDto updateTeacher(TeacherDto teacherDto) {
-        if (Objects.isNull(teacherDto.getId())){
+        if (Objects.isNull(teacherDto.getId())) {
             throw new RuntimeException("Teacher does not exist");
         }
 
-        Teacher teacher = teacherRepo.save(new Teacher(teacherDto.getId(), teacherDto.getUsername(), teacherDto.getPassword()));
-        return teacherDto ;
+        Teacher teacher = new Teacher(
+                teacherDto.getId(),
+                teacherDto.getUsername(),
+                teacherDto.getPassword()
+        );
+
+        teacherRepo.save(teacher);
+        return teacherDto;
     }
 
     @Override
     public void deleteTeacher(long id) {
-
-       Optional<Teacher> teacher = teacherRepo.findById(id);
-        if (teacher.isEmpty()){
-            throw new RuntimeException("Teacher with id " + id + " not found");
-        }
-        teacherRepo.deleteById(id);
+        Teacher teacher = teacherRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Teacher with id " + id + " not found"));
+        teacherRepo.delete(teacher);
     }
 
     @Override
     public TeacherDto getTeacherByUsername(String username) {
-        Optional<Teacher> teacher = teacherRepo.findByUsername(username);
-        if (teacher.isEmpty()){
-            throw new RuntimeException("Teacher not exist with username " + username );
-        }
-
-        return new TeacherDto(teacher.get().getId(), teacher.get().getUsername(), teacher.get().getPassword());
+        Teacher teacher = teacherRepo.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Teacher not exist with username: " + username));
+        return new TeacherDto(teacher.getId(), teacher.getUsername(), teacher.getPassword());
     }
 }

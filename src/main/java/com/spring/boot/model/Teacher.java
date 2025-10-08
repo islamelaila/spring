@@ -13,23 +13,18 @@ import lombok.Setter;
 @Entity
 public class Teacher {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id ;
-    @Column(unique = true , nullable = false)
-    private String username ;
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String username;
 
     @Column(nullable = false)
-    private String password ;
-
+    private String password;
 
     public Teacher(String username, String password) {
         this.username = username;
         this.password = password;
     }
-
-
-
-
 }
